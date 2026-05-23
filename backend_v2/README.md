@@ -29,14 +29,33 @@ pip install -r requirements.txt
 cp .env.example .env
 # Sửa DATABASE_URL, SECRET_KEY, GEMINI_API_KEY (nếu có)...
 
-# 5. Đảm bảo PostgreSQL đã chạy schema v2 (file schema_v2.sql)
+# 5. Đảm bảo PostgreSQL đã chạy schema v2 (file sql/schema_v2.sql)
+psql -U postgres -d language_assistant -f sql/schema_v2.sql
+psql -U postgres -d language_assistant -f sql/seed_languages.sql
 
-# 6. Đảm bảo Ollama đang chạy + đã pull model
+# 6. Stamp Alembic baseline (DB hiện đã có schema → đánh dấu version đầu)
+alembic stamp 0001_baseline
+# Sau này khi có migration mới: alembic upgrade head
+
+# 7. Đảm bảo Ollama đang chạy + đã pull model
 ollama pull gemma2:2b
 ollama serve  # nếu chưa chạy
 
-# 7. Chạy server
+# 8. Chạy server
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
+
+## 🧪 Test contract (Chương 4)
+
+```bash
+# Test unit cho language detector (không cần backend chạy)
+pytest tests/test_language_detector.py -v
+
+# Test live contract (cần backend đang chạy + user test có sẵn)
+$env:TEST_USERNAME = "testuser"
+$env:TEST_PASSWORD = "testpass123"
+pytest tests/test_contract.py -v -s
+# Báo cáo sinh ra ở: tests/_reports/*.json
 ```
 
 Server chạy tại: http://localhost:8000
@@ -97,6 +116,23 @@ backend/
 
 ## 💡 Nguyên tắc thiết kế
 
+### Contract (x, y) → output — đóng góp khoa học chính
+Hệ thống **đảm bảo hợp đồng**: input(câu hỏi, x=ngôn ngữ, y=ngữ cảnh) → output(bằng x, bám y).
+LLM thô không tự đảm bảo việc này (đặc biệt model nhỏ như gemma2:2b hay drift sang tiếng Anh).
+
+Cơ chế enforcement gồm 2 lớp:
+
+**1. Output language validation loop** (đã implement)
+- File: `app/services/language_detector.py` + `app/services/llm_service.py::generate_response`
+- Sau khi LLM trả response → `langdetect` kiểm tra ngôn ngữ thực tế
+- Nếu sai x → thêm correction turn → retry tối đa `MAX_LANGUAGE_RETRIES=2` lần
+- Số retry và ngôn ngữ detect được lưu vào `messages.language_retry_count` và `messages.language_detected`
+- → Có dữ liệu thực tế đo "tỷ lệ tuân thủ ngôn ngữ" cho Chương 4
+
+**2. Off-scope intent classifier** (chưa implement — đang lên kế hoạch)
+- Cột `templates.scope_keywords` + `templates.out_of_scope_examples` đã thêm
+- Sẽ thêm classifier: rule-based + LLM-as-judge
+
 ### Build prompt
 System prompt cuối cùng = `template.system_prompt` + (optional) `session.context_prompt` + ngôn ngữ phản hồi đã chọn.
 
@@ -116,4 +152,26 @@ Mỗi request đến LLM/STT/TTS đều có 1 record trong bảng `logs` với:
 - `prompt_tokens`, `completion_tokens`: usage
 - `success` + `error_message`: thành công/thất bại
 
-→ Phục vụ Chương 4 báo cáo: thống kê độ trễ, tỷ lệ lỗi, so sánh Ollama vs Gemini.
+`messages` ngoài content còn lưu:
+- `language_detected`: ngôn ngữ output đã được langdetect xác nhận
+- `language_retry_count`: số lần phải re-prompt vì LLM trả sai ngôn ngữ
+- `refusal_reason`: 'off_scope' | 'language_drift' | NULL
+
+→ Phục vụ Chương 4 báo cáo: thống kê độ trễ, tỷ lệ lỗi, so sánh Ollama vs Gemini, **tỷ lệ tuân thủ contract**.
+
+## 📂 Migrations (Alembic)
+
+Schema gốc tạo bằng `sql/schema_v2.sql`. Các thay đổi sau đó dùng Alembic:
+
+```bash
+# Sau khi thêm/sửa model
+alembic revision --autogenerate -m "tên migration"
+# Áp dụng
+alembic upgrade head
+# Rollback 1 bước
+alembic downgrade -1
+```
+
+Migration hiện có:
+- `0001_baseline` — snapshot schema_v2.sql
+- `0002_contract` — thêm cột contract enforcement (language tracking, scope keywords)

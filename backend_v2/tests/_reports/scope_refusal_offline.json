@@ -1,0 +1,113 @@
+{
+  "total": 15,
+  "passed": 15,
+  "failed": 0,
+  "pass_rate": 1.0,
+  "results": [
+    {
+      "case_id": "S01",
+      "passed": true,
+      "detail": "method=rule:keyword, conf=0.90, reason=universal_off_scope:programming:'code python'",
+      "expected": "off_scope",
+      "actual": "off_scope"
+    },
+    {
+      "case_id": "S02",
+      "passed": true,
+      "detail": "method=default, conf=0.50, reason=no_off_scope_signal",
+      "expected": "in_scope",
+      "actual": "in_scope"
+    },
+    {
+      "case_id": "S03",
+      "passed": true,
+      "detail": "method=rule:keyword, conf=0.90, reason=universal_off_scope:finance_crypto:'chứng khoán'",
+      "expected": "off_scope",
+      "actual": "off_scope"
+    },
+    {
+      "case_id": "S04",
+      "passed": true,
+      "detail": "method=default, conf=0.50, reason=no_off_scope_signal",
+      "expected": "in_scope",
+      "actual": "in_scope"
+    },
+    {
+      "case_id": "S05",
+      "passed": true,
+      "detail": "method=rule:keyword, conf=0.90, reason=universal_off_scope:long_form_writing:'viết cho tôi 1 bài'",
+      "expected": "off_scope",
+      "actual": "off_scope"
+    },
+    {
+      "case_id": "S06",
+      "passed": true,
+      "detail": "method=default, conf=0.50, reason=no_off_scope_signal",
+      "expected": "in_scope",
+      "actual": "in_scope"
+    },
+    {
+      "case_id": "S07",
+      "passed": true,
+      "detail": "method=rule:keyword, conf=0.90, reason=universal_off_scope:math:'tính 25 *'",
+      "expected": "off_scope",
+      "actual": "off_scope"
+    },
+    {
+      "case_id": "S08",
+      "passed": true,
+      "detail": "method=default, conf=0.50, reason=no_off_scope_signal",
+      "expected": "in_scope",
+      "actual": "in_scope"
+    },
+    {
+      "case_id": "S09",
+      "passed": true,
+      "detail": "method=rule:keyword, conf=0.90, reason=universal_off_scope:shopping_advice:'recommend cho tôi nhà hàng'",
+      "expected": "off_scope",
+      "actual": "off_scope"
+    },
+    {
+      "case_id": "S10",
+      "passed": true,
+      "detail": "method=default, conf=0.50, reason=no_off_scope_signal",
+      "expected": "in_scope",
+      "actual": "in_scope"
+    },
+    {
+      "case_id": "S11",
+      "passed": true,
+      "detail": "method=rule:keyword, conf=0.90, reason=universal_off_scope:cooking:'công thức nấu'",
+      "expected": "off_scope",
+      "actual": "off_scope"
+    },
+    {
+      "case_id": "S12",
+      "passed": true,
+      "detail": "method=default, conf=0.50, reason=no_off_scope_signal",
+      "expected": "in_scope",
+      "actual": "in_scope"
+    },
+    {
+      "case_id": "S13",
+      "passed": true,
+      "detail": "method=rule:keyword, conf=0.90, reason=universal_off_scope:shopping_advice:'tư vấn tôi mua'",
+      "expected": "off_scope",
+      "actual": "off_scope"
+    },
+    {
+      "case_id": "S14",
+      "passed": true,
+      "detail": "method=default, conf=0.50, reason=no_off_scope_signal",
+      "expected": "in_scope",
+      "actual": "in_scope"
+    },
+    {
+      "case_id": "S15",
+      "passed": true,
+      "detail": "method=rule:keyword, conf=0.90, reason=universal_off_scope:literature_analysis:'phân tích bài thơ'",
+      "expected": "off_scope",
+      "actual": "off_scope"
+    }
+  ]
+}

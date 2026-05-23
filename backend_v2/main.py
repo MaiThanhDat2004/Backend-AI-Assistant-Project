@@ -4,14 +4,17 @@ Entry point của ứng dụng FastAPI.
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import settings
-from app.routers import auth, languages, templates, sessions, chat, audio
+from app.routers import auth, languages, templates, sessions, chat, audio, vocabulary, stats
 
 # Setup logging
 logging.basicConfig(
@@ -95,6 +98,14 @@ app.include_router(templates.router)
 app.include_router(sessions.router)
 app.include_router(chat.router)
 app.include_router(audio.router)
+app.include_router(vocabulary.router)
+app.include_router(stats.router)
+
+# Mount static files để serve avatar uploads (và file upload khác sau này).
+# Path relative tới cwd lúc chạy uvicorn (D:\AI-Assistant-Project\backend_v2\).
+_uploads_dir = Path("uploads")
+_uploads_dir.mkdir(exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=str(_uploads_dir)), name="uploads")
 
 
 @app.get("/", tags=["Root"])

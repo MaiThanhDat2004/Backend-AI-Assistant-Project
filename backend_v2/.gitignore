@@ -25,3 +25,10 @@ env/
 
 # Whisper cache
 ~/.cache/whisper/
+
+# User upload data (avatars, audio) — should not be in repo
+uploads/*
+!uploads/.gitkeep
+
+# Alembic version cache
+alembic/versions/__pycache__/

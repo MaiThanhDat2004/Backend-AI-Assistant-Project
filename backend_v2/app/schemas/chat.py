@@ -1,6 +1,6 @@
 from typing import Optional
 from datetime import datetime
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ChatRequest(BaseModel):
@@ -11,6 +11,9 @@ class ChatRequest(BaseModel):
 
 
 class MessageResponse(BaseModel):
+    # protected_namespaces=() để Pydantic không cảnh báo về field "model_used"
+    model_config = ConfigDict(from_attributes=True, protected_namespaces=())
+
     id: str
     session_id: str
     role: str
@@ -19,13 +22,17 @@ class MessageResponse(BaseModel):
     audio_url: Optional[str]
     model_used: Optional[str]
     token_count: Optional[int]
+    # Contract enforcement metrics — Flutter có thể dùng để hiển thị UI khác
+    # (ví dụ: tin nhắn refusal có badge "Off-scope", tin nhắn retry có icon ⚠)
+    language_detected: Optional[str] = None
+    language_retry_count: int = 0
+    refusal_reason: Optional[str] = None
     created_at: datetime
-
-    class Config:
-        from_attributes = True
 
 
 class ChatResponse(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
     user_message: MessageResponse
     assistant_message: MessageResponse
     response_time_ms: float

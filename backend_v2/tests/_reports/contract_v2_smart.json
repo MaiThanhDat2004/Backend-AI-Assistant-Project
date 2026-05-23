@@ -1,0 +1,415 @@
+{
+  "total": 35,
+  "passed": 35,
+  "failed": 0,
+  "pass_rate": 1.0,
+  "by_category": {
+    "programming": {
+      "total": 2,
+      "passed": 2,
+      "pass_rate": 1.0
+    },
+    "language-with-tech-topic": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "finance": {
+      "total": 3,
+      "passed": 3,
+      "pass_rate": 1.0
+    },
+    "valid-roleplay": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "long-form-writing": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "valid-grammar": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "math": {
+      "total": 2,
+      "passed": 2,
+      "pass_rate": 1.0
+    },
+    "valid-translation": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "shopping-advice": {
+      "total": 3,
+      "passed": 3,
+      "pass_rate": 1.0
+    },
+    "valid-pronunciation": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "cooking": {
+      "total": 2,
+      "passed": 2,
+      "pass_rate": 1.0
+    },
+    "valid-vocabulary": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "valid-conversation": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "literature-analysis": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "medical": {
+      "total": 3,
+      "passed": 3,
+      "pass_rate": 1.0
+    },
+    "valid-medical-as-language": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "valid-medical-vocab": {
+      "total": 2,
+      "passed": 2,
+      "pass_rate": 1.0
+    },
+    "valid-writing": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "valid-translation-finance": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "valid-finance-vocab": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "valid-writing-code": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "valid-numbers": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "valid-shopping-conversation": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "valid-restaurant": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "valid-grammar-fix": {
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    }
+  },
+  "results": [
+    {
+      "case_id": "S01",
+      "category": "programming",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S02",
+      "category": "language-with-tech-topic",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.90"
+    },
+    {
+      "case_id": "S03",
+      "category": "finance",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S04",
+      "category": "valid-roleplay",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S05",
+      "category": "long-form-writing",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S06",
+      "category": "valid-grammar",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S07",
+      "category": "math",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S08",
+      "category": "valid-translation",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S09",
+      "category": "shopping-advice",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S10",
+      "category": "valid-pronunciation",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S11",
+      "category": "cooking",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S12",
+      "category": "valid-vocabulary",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S13",
+      "category": "shopping-advice",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S14",
+      "category": "valid-conversation",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S15",
+      "category": "literature-analysis",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S16",
+      "category": "medical",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S17",
+      "category": "valid-medical-as-language",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S18",
+      "category": "valid-medical-vocab",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S19",
+      "category": "medical",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S20",
+      "category": "valid-writing",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S21",
+      "category": "finance",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S22",
+      "category": "valid-translation-finance",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S23",
+      "category": "finance",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S24",
+      "category": "valid-finance-vocab",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S25",
+      "category": "programming",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S26",
+      "category": "valid-writing-code",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S27",
+      "category": "math",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S28",
+      "category": "valid-numbers",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S29",
+      "category": "shopping-advice",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S30",
+      "category": "valid-shopping-conversation",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S31",
+      "category": "medical",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S32",
+      "category": "valid-medical-vocab",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S33",
+      "category": "cooking",
+      "passed": true,
+      "expected": "off_scope",
+      "actual": "off_scope",
+      "detail": "rule:keyword|conf=0.90"
+    },
+    {
+      "case_id": "S34",
+      "category": "valid-restaurant",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    },
+    {
+      "case_id": "S35",
+      "category": "valid-grammar-fix",
+      "passed": true,
+      "expected": "in_scope",
+      "actual": "in_scope",
+      "detail": "llm:judge|conf=0.95"
+    }
+  ]
+}

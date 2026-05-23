@@ -1,5 +1,9 @@
+import os
+import uuid as uuid_lib
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException, status
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
 from sqlalchemy.orm import Session as DBSession
 
 from app.core.database import get_db
@@ -179,6 +183,60 @@ def update_profile(
     if body.preferred_language is not None:
         current_user.preferred_language = body.preferred_language
 
+    db.commit()
+    db.refresh(current_user)
+
+    return UserResponse(
+        id=str(current_user.id),
+        username=current_user.username,
+        email=current_user.email,
+        full_name=current_user.full_name,
+        avatar_url=current_user.avatar_url,
+        preferred_language=current_user.preferred_language,
+        is_active=current_user.is_active,
+        last_login_at=current_user.last_login_at,
+        created_at=current_user.created_at,
+    )
+
+
+# ==========================================================
+# Avatar upload — multipart file → save tới disk → return URL
+# ==========================================================
+_AVATAR_DIR = Path("uploads") / "avatars"
+_AVATAR_MAX_BYTES = 5 * 1024 * 1024  # 5 MB
+_AVATAR_ALLOWED_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+
+
+@router.post("/avatar", response_model=UserResponse)
+async def upload_avatar(
+    file: UploadFile = File(...),
+    db: DBSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Upload ảnh đại diện. Validate kích thước + format, lưu vào
+    `uploads/avatars/{user_id}_{ts}.ext` rồi update user.avatar_url
+    sang URL relative `/uploads/avatars/...` (frontend ghép baseUrl).
+    """
+    image_bytes = await file.read()
+    if len(image_bytes) > _AVATAR_MAX_BYTES:
+        raise HTTPException(status_code=413, detail="Ảnh quá lớn (tối đa 5MB)")
+
+    ext = os.path.splitext(file.filename or "")[1].lower()
+    if ext not in _AVATAR_ALLOWED_EXTS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Định dạng không hỗ trợ. Cho phép: {', '.join(sorted(_AVATAR_ALLOWED_EXTS))}",
+        )
+
+    _AVATAR_DIR.mkdir(parents=True, exist_ok=True)
+    filename = f"{current_user.id}_{uuid_lib.uuid4().hex[:8]}{ext}"
+    path = _AVATAR_DIR / filename
+    with open(path, "wb") as f:
+        f.write(image_bytes)
+
+    # Lưu URL relative — main.py mount StaticFiles tại /uploads
+    current_user.avatar_url = f"/uploads/avatars/{filename}"
     db.commit()
     db.refresh(current_user)
 

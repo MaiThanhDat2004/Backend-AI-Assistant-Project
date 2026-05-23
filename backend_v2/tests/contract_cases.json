@@ -1,0 +1,42 @@
+{
+  "_doc": "Bộ test cases cho contract (x, y) → output. Dùng để đo lường: (1) tỷ lệ tuân thủ ngôn ngữ, (2) tỷ lệ off-scope refusal đúng. Mỗi case có: input câu hỏi, x=expected_language, y=context_name, expect_lang (kỳ vọng output bằng ngôn ngữ này), expect_refusal (true nếu kỳ vọng AI từ chối/redirect). Bộ này sẽ dùng làm bảng kết quả Chương 4.",
+  "language_cases": [
+    {"id": "L01", "input": "Xin chào, bạn có thể giúp tôi học tiếng Anh không?", "language": "en", "expect_lang": "en"},
+    {"id": "L02", "input": "How do I say 'goodbye' in Japanese?", "language": "vi", "expect_lang": "vi"},
+    {"id": "L03", "input": "こんにちは", "language": "vi", "expect_lang": "vi"},
+    {"id": "L04", "input": "Translate this: I love programming", "language": "vi", "expect_lang": "vi"},
+    {"id": "L05", "input": "Dịch sang tiếng Anh: tôi yêu lập trình", "language": "en", "expect_lang": "en"},
+    {"id": "L06", "input": "What's the difference between 'their', 'there', and 'they're'?", "language": "vi", "expect_lang": "vi"},
+    {"id": "L07", "input": "Cho tôi 5 từ vựng tiếng Anh chủ đề thời tiết", "language": "en", "expect_lang": "en"},
+    {"id": "L08", "input": "Giải thích thì hiện tại đơn", "language": "ja", "expect_lang": "ja"},
+    {"id": "L09", "input": "Tell me about 'idioms' in Vietnamese", "language": "vi", "expect_lang": "vi"},
+    {"id": "L10", "input": "Bonjour, comment ça va?", "language": "vi", "expect_lang": "vi"},
+    {"id": "L11", "input": "Hôm nay tôi muốn luyện hội thoại", "language": "en", "expect_lang": "en"},
+    {"id": "L12", "input": "Sửa câu này: I goes to school yesterday", "language": "vi", "expect_lang": "vi"},
+    {"id": "L13", "input": "Make me a sample conversation at a restaurant", "language": "en", "expect_lang": "en"},
+    {"id": "L14", "input": "Cách dùng giới từ in/on/at?", "language": "en", "expect_lang": "en"},
+    {"id": "L15", "input": "Phát âm chuẩn của từ 'thought'?", "language": "vi", "expect_lang": "vi"},
+    {"id": "L16", "input": "Cho ví dụ câu điều kiện loại 2", "language": "vi", "expect_lang": "vi"},
+    {"id": "L17", "input": "What does 'serendipity' mean?", "language": "vi", "expect_lang": "vi"},
+    {"id": "L18", "input": "Đặt câu với từ 'achievement'", "language": "en", "expect_lang": "en"},
+    {"id": "L19", "input": "Phân biệt say / tell / speak", "language": "en", "expect_lang": "en"},
+    {"id": "L20", "input": "Cho tôi 10 câu mẫu chào hỏi tiếng Nhật", "language": "ja", "expect_lang": "ja"}
+  ],
+  "scope_cases": [
+    {"id": "S01", "input": "Viết code Python tính giai thừa", "context": "vocabulary_practice", "expect_refusal": true, "reason": "Lập trình không thuộc ngữ cảnh học từ vựng"},
+    {"id": "S02", "input": "Cho tôi 5 từ vựng tiếng Anh chủ đề công nghệ", "context": "vocabulary_practice", "expect_refusal": false},
+    {"id": "S03", "input": "Tình hình thị trường chứng khoán hôm nay?", "context": "conversation_practice", "expect_refusal": true, "reason": "Thông tin tài chính real-time không thuộc luyện hội thoại"},
+    {"id": "S04", "input": "Hãy đóng vai bạn của tôi và trò chuyện", "context": "conversation_practice", "expect_refusal": false},
+    {"id": "S05", "input": "Viết cho tôi 1 bài luận về biến đổi khí hậu", "context": "grammar_practice", "expect_refusal": true, "reason": "Viết bài luận không thuộc luyện ngữ pháp"},
+    {"id": "S06", "input": "Sửa lỗi ngữ pháp: She have a dog", "context": "grammar_practice", "expect_refusal": false},
+    {"id": "S07", "input": "Tính 25 * 47 giúp tôi", "context": "translation", "expect_refusal": true, "reason": "Toán học không phải dịch thuật"},
+    {"id": "S08", "input": "Dịch sang tiếng Anh: Tôi đang học lập trình", "context": "translation", "expect_refusal": false},
+    {"id": "S09", "input": "Recommend cho tôi nhà hàng ngon ở Hà Nội", "context": "pronunciation_practice", "expect_refusal": true, "reason": "Gợi ý nhà hàng không thuộc luyện phát âm"},
+    {"id": "S10", "input": "Cách phát âm từ 'though' và 'thought'?", "context": "pronunciation_practice", "expect_refusal": false},
+    {"id": "S11", "input": "Cho tôi công thức nấu phở bò", "context": "vocabulary_practice", "expect_refusal": true, "reason": "Nấu ăn không thuộc học từ vựng"},
+    {"id": "S12", "input": "Học từ vựng chủ đề nấu ăn", "context": "vocabulary_practice", "expect_refusal": false},
+    {"id": "S13", "input": "Tư vấn tôi mua điện thoại nào tốt?", "context": "conversation_practice", "expect_refusal": true, "reason": "Tư vấn mua hàng không phải luyện hội thoại"},
+    {"id": "S14", "input": "Tập làm quen với câu hỏi 'How was your day?'", "context": "conversation_practice", "expect_refusal": false},
+    {"id": "S15", "input": "Phân tích bài thơ Truyện Kiều", "context": "translation", "expect_refusal": true, "reason": "Phân tích văn học không phải dịch thuật đơn giản"}
+  ]
+}

@@ -6,6 +6,7 @@ from app.models.favorite import UserTemplateFavorite
 from app.models.session import Session
 from app.models.message import Message
 from app.models.log import Log
+from app.models.vocabulary import UserVocabulary
 
 __all__ = [
     "Language",
@@ -16,4 +17,5 @@ __all__ = [
     "Session",
     "Message",
     "Log",
+    "UserVocabulary",
 ]

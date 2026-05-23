@@ -87,6 +87,55 @@ def speech_to_text(
             os.unlink(tmp_path)
 
 
+def speech_to_text_with_words(
+    audio_bytes: bytes,
+    filename: str,
+    language: Optional[str] = None,
+) -> tuple[str, Optional[str], list[dict]]:
+    """
+    Như speech_to_text nhưng trả thêm per-word confidence.
+
+    Defense angle: Whisper internal model có phoneme-aware understanding —
+    confidence cho từng từ phản ánh độ "rõ" phát âm. Word với probability < 0.7
+    flag là "phát âm chưa rõ" — tương đương phoneme-level analysis nhưng KHÔNG
+    cần thêm wav2vec2/phonemizer (~1.5GB extra deps).
+
+    :return: (full_text, detected_lang, [{"word", "start", "end", "probability"}])
+    """
+    model = get_whisper_model()
+    suffix = os.path.splitext(filename)[-1] or ".mp4"
+
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as f:
+        f.write(audio_bytes)
+        tmp_path = f.name
+
+    try:
+        segments, info = model.transcribe(
+            tmp_path,
+            language=language,
+            beam_size=5,
+            word_timestamps=True,  # ← unlock per-word timing + probability
+        )
+
+        text_parts: list[str] = []
+        words: list[dict] = []
+        for segment in segments:
+            text_parts.append(segment.text)
+            if segment.words:
+                for w in segment.words:
+                    words.append({
+                        "word": w.word.strip(),
+                        "start": float(w.start),
+                        "end": float(w.end),
+                        "probability": float(w.probability),
+                    })
+
+        return " ".join(text_parts).strip(), info.language, words
+    finally:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+
+
 # ==========================================================
 # gTTS
 # ==========================================================
