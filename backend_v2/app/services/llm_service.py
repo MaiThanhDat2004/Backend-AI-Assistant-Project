@@ -58,6 +58,32 @@ _CEFR_GUIDANCE = {
 }
 
 
+_LANG_DISPLAY_NAMES = {
+    "vi": "Vietnamese", "en": "English", "ja": "Japanese", "ko": "Korean",
+    "zh": "Chinese", "fr": "French", "es": "Spanish", "de": "German",
+    "it": "Italian", "pt": "Portuguese", "ru": "Russian", "th": "Thai",
+    "id": "Indonesian",
+}
+
+
+def _substitute_template_placeholders(text: str, response_language: str) -> str:
+    """
+    Thay các placeholder dạng [language] trong template's system_prompt
+    bằng tên ngôn ngữ thật sự. Tránh AI output literal "[language]" — gặp
+    với gemma2:2b vì model nhỏ hay copy nguyên placeholder thay vì hiểu ý.
+
+    Placeholder hỗ trợ:
+    - [language]   → "English" / "Japanese" / ... theo response_language
+    - {language}   → tương tự
+    """
+    lang_name = _LANG_DISPLAY_NAMES.get(
+        response_language.lower(), response_language.upper()
+    )
+    return text.replace("[language]", lang_name).replace(
+        "{language}", lang_name
+    )
+
+
 def build_system_prompt(
     template_system_prompt: str,
     user_context_prompt: Optional[str],
@@ -73,7 +99,12 @@ def build_system_prompt(
 
     Đây là CORE logic của đề tài: input(x=ngôn ngữ, y=ngữ cảnh) → output theo x, y.
     """
-    parts = [template_system_prompt.strip()]
+    # Substitute placeholder [language] / {language} trong template trước khi
+    # ghép — tránh AI copy literal placeholder vào output.
+    template_clean = _substitute_template_placeholders(
+        template_system_prompt.strip(), response_language
+    )
+    parts = [template_clean]
 
     if user_context_prompt and user_context_prompt.strip():
         parts.append(f"\nADDITIONAL USER CONTEXT:\n{user_context_prompt.strip()}")

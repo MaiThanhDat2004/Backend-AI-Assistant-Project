@@ -21,6 +21,9 @@ class Message(Base):
     refusal_reason       = Column(String(30))   # 'off_scope' | 'language_drift' | NULL
     # Vector memory: 768-dim embedding của content (nomic-embed-text). NULL khi chưa embed.
     embedding            = Column(ARRAY(Float))
+    # Layer 4 — Grammar correction JSON. NULL = chưa chấm. JSON-encoded dict
+    # {has_error, wrong, corrected, diff[], explanation}. Xem migration 0007.
+    correction_json      = Column(Text)
     created_at           = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     __table_args__ = (

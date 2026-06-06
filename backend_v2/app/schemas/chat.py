@@ -37,3 +37,29 @@ class ChatResponse(BaseModel):
     assistant_message: MessageResponse
     response_time_ms: float
     model_used: str
+
+
+# ============================================================
+# Layer 4 — Grammar Correction
+# ============================================================
+
+class CorrectionDiffSegment(BaseModel):
+    type: str = Field(pattern="^(keep|remove|add)$")
+    text: str
+
+
+class CorrectionResponse(BaseModel):
+    """Structured grammar correction output + next-utterance suggestions.
+
+    Cố tình KHÔNG include user_text raw để tránh leak — frontend đã có
+    message gốc qua message_id.
+
+    next_suggestions = 3 câu USER có thể nói tiếp dựa trên AI response.
+    Câu đầu thường là phiên bản đã sửa nếu has_error=true.
+    """
+    has_error: bool
+    wrong: str
+    corrected: str
+    diff: list[CorrectionDiffSegment]
+    explanation: str
+    next_suggestions: list[str] = []

@@ -12,6 +12,7 @@ Cải tiến so với phiên bản cũ:
 import json
 import time
 import logging
+import uuid as uuid_lib
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session as DBSession
@@ -24,7 +25,9 @@ from app.models.template import Template
 from app.models.message import Message
 from app.models.log import Log
 from app.models.user import User
-from app.schemas.chat import ChatRequest, ChatResponse, MessageResponse
+from app.schemas.chat import (
+    ChatRequest, ChatResponse, MessageResponse, CorrectionResponse,
+)
 from app.services.llm_service import (
     generate_response, generate_refusal,
     stream_with_ollama, build_system_prompt,
@@ -32,6 +35,7 @@ from app.services.llm_service import (
 from app.services.intent_classifier import (
     classify_intent_smart, build_refusal_prompt,
 )
+from app.services.correction_service import get_correction
 from app.services.language_detector import detect_language
 from app.services.embedding_service import embed_text
 from app.services.memory_service import (
@@ -510,3 +514,108 @@ async def send_message_stream(
             "X-Accel-Buffering": "no",  # disable nginx buffering nếu sau này có
         },
     )
+
+
+# ============================================================
+# Layer 4 — Grammar Correction endpoint
+# ============================================================
+# Frontend gọi sau khi AI streaming xong với user_message_id để extract
+# structured correction. Lazy load (không block chat flow), cache 2 tầng:
+# (1) in-memory FIFO 500 trong correction_service
+# (2) DB column messages.correction_json — persist qua restart, không
+#     re-compute khi user load lại history.
+
+@router.post("/correction/{message_id}", response_model=CorrectionResponse)
+async def get_message_correction(
+    message_id: str,
+    db: DBSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Lấy hoặc compute structured grammar correction cho 1 user message.
+
+    Flow:
+      1. Validate message tồn tại + role='user' + thuộc session của user
+      2. Nếu messages.correction_json đã có → trả ngay (cache DB)
+      3. Gọi correction_service.get_correction() → LLM thứ 2 extract
+      4. Persist vào messages.correction_json
+      5. Trả về CorrectionResponse
+
+    Trả {has_error: false, ...} nếu:
+      - Câu user quá ngắn (<3 từ)
+      - Ngôn ngữ user gõ ≠ session.response_language
+      - LLM fail / JSON parse fail (fallback an toàn)
+    """
+    try:
+        msg_uuid = uuid_lib.UUID(message_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid message_id")
+
+    msg: Message | None = (
+        db.query(Message).filter(Message.id == msg_uuid).first()
+    )
+    if msg is None:
+        raise HTTPException(status_code=404, detail="Message not found")
+    if msg.role != "user":
+        raise HTTPException(
+            status_code=400,
+            detail="Correction chỉ áp dụng cho user message",
+        )
+
+    # Check ownership qua session
+    session = (
+        db.query(Session)
+        .filter(
+            Session.id == msg.session_id,
+            Session.user_id == current_user.id,
+        )
+        .first()
+    )
+    if session is None:
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+    # Cache DB: nếu đã có thì trả ngay
+    if msg.correction_json:
+        try:
+            cached = json.loads(msg.correction_json)
+            # Backward compat: row cũ có thể chưa có next_suggestions
+            cached.setdefault("next_suggestions", [])
+            return CorrectionResponse(**cached)
+        except Exception as e:
+            logger.warning(
+                "Stored correction_json invalid for msg %s: %s",
+                message_id,
+                e,
+            )
+            # Fall through để re-compute
+
+    # Tìm AI response kế tiếp trong cùng session để pass context vào LLM —
+    # giúp generate next_suggestions phù hợp (vd nếu AI hỏi "What kind of
+    # coffee?" thì suggestion sẽ là "I'd like a latte", "Espresso please"...)
+    ai_msg = (
+        db.query(Message)
+        .filter(
+            Message.session_id == msg.session_id,
+            Message.created_at >= msg.created_at,
+            Message.role == "assistant",
+        )
+        .order_by(Message.created_at)
+        .first()
+    )
+
+    # Compute mới
+    correction = await get_correction(
+        user_text=msg.content,
+        language_code=session.response_language or "en",
+        ai_text=ai_msg.content if ai_msg else None,
+    )
+
+    # Persist
+    try:
+        msg.correction_json = json.dumps(correction, ensure_ascii=False)
+        db.commit()
+    except Exception as e:
+        logger.warning("Failed to persist correction_json: %s", e)
+        db.rollback()
+
+    return CorrectionResponse(**correction)
