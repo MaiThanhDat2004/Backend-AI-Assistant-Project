@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
+from sqlalchemy import func
 from sqlalchemy.orm import Session as DBSession
 
 from app.core.database import get_db
@@ -26,6 +27,7 @@ from app.schemas.auth import (
     UserResponse,
     UpdateProfileRequest,
     ChangePasswordRequest,
+    ResetPasswordRequest,
 )
 from app.schemas.common import MessageResponse
 
@@ -80,11 +82,21 @@ def register(body: RegisterRequest, db: DBSession = Depends(get_db)):
 
 @router.post("/login", response_model=TokenResponse)
 def login(body: LoginRequest, db: DBSession = Depends(get_db)):
-    user = db.query(User).filter(User.username == body.username).first()
+    # Cho đăng nhập bằng username HOẶC email, không phân biệt hoa/thường —
+    # đúng như label "TÊN ĐĂNG NHẬP HOẶC EMAIL" ở app. Trim khoảng trắng thừa.
+    ident = (body.username or "").strip()
+    user = (
+        db.query(User)
+        .filter(
+            (func.lower(User.username) == ident.lower())
+            | (func.lower(User.email) == ident.lower())
+        )
+        .first()
+    )
     if not user or not verify_password(body.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid username or password",
+            detail="Sai tên đăng nhập hoặc mật khẩu",
         )
     if not user.is_active:
         raise HTTPException(
@@ -103,6 +115,43 @@ def login(body: LoginRequest, db: DBSession = Depends(get_db)):
     db.commit()
 
     return _create_token_pair(db, user, device_info=body.device_info)
+
+
+@router.post("/reset-password", response_model=MessageResponse)
+def reset_password(body: ResetPasswordRequest, db: DBSession = Depends(get_db)):
+    """
+    Đặt lại mật khẩu kiểu self-service (không cần email server):
+    user phải nhập đúng CẢ username lẫn email của cùng 1 tài khoản. Khớp →
+    đổi mật khẩu + thu hồi mọi refresh token cũ (buộc đăng nhập lại).
+
+    Lưu ý: đây là bản đơn giản cho demo. Production nên reset qua link/mã
+    gửi vào email để xác minh danh tính thật.
+    """
+    ident = (body.username or "").strip()
+    email = (body.email or "").strip()
+    user = (
+        db.query(User)
+        .filter(
+            func.lower(User.username) == ident.lower(),
+            func.lower(User.email) == email.lower(),
+        )
+        .first()
+    )
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Không tìm thấy tài khoản khớp tên đăng nhập và email",
+        )
+
+    user.password_hash = hash_password(body.new_password)
+    # Thu hồi tất cả refresh token cũ — mọi thiết bị phải đăng nhập lại
+    db.query(RefreshToken).filter(
+        RefreshToken.user_id == user.id,
+        RefreshToken.revoked_at.is_(None),
+    ).update({"revoked_at": datetime.now(timezone.utc)}, synchronize_session=False)
+    db.commit()
+
+    return MessageResponse(message="Đặt lại mật khẩu thành công. Hãy đăng nhập lại.")
 
 
 @router.post("/refresh", response_model=TokenResponse)

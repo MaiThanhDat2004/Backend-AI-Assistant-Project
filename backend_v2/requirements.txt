@@ -5,6 +5,9 @@ alembic==1.13.2
 psycopg2-binary==2.9.9
 python-jose[cryptography]==3.3.0
 passlib[bcrypt]==1.7.4
+# Ghim bcrypt 4.0.1: passlib 1.7.4 KHÔNG tương thích bcrypt >=4.1/5.0
+# (gây ValueError "password cannot be longer than 72 bytes" -> login 500).
+bcrypt==4.0.1
 python-multipart==0.0.9
 pydantic-settings==2.2.1
 pydantic[email]==2.7.1

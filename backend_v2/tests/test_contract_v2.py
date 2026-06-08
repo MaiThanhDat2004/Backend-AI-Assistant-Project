@@ -17,7 +17,7 @@ Output:
 import asyncio
 import json
 import os
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 from dataclasses import dataclass, asdict
 
@@ -77,7 +77,7 @@ def _write_report(name: str, results: list[CaseResult]) -> dict:
     print(f"Total: {summary['total']} | Passed: {summary['passed']} | Failed: {summary['failed']}")
     print(f"Pass rate: {summary['pass_rate']:.1%}")
     print(f"Report: {out_file}")
-    print(f"\nBreakdown by category:")
+    print("\nBreakdown by category:")
     for cat, stats in sorted(summary["by_category"].items()):
         print(f"  {cat:30} {stats['passed']:2}/{stats['total']:2} = {stats['pass_rate']:.0%}")
     return summary

@@ -22,7 +22,6 @@ Trade-off (cần nêu trong báo cáo):
 import json
 import logging
 import re
-import unicodedata
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher

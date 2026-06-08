@@ -1,7 +1,7 @@
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session as DBSession
-from sqlalchemy import or_, and_
+from sqlalchemy import or_
 
 from app.core.database import get_db
 from app.core.security import get_current_user

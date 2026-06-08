@@ -115,7 +115,6 @@ def main():
         try:
             t0 = time.time()
             sid = create_session(token, lang, tid)
-            t_create = time.time() - t0
 
             t0 = time.time()
             resp = send_chat(token, sid, query)

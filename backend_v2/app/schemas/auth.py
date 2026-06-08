@@ -50,3 +50,12 @@ class UpdateProfileRequest(BaseModel):
 class ChangePasswordRequest(BaseModel):
     old_password: str
     new_password: str = Field(min_length=8, max_length=100)
+
+
+class ResetPasswordRequest(BaseModel):
+    # Self-service reset không cần email server: user phải biết CẢ username
+    # lẫn email của chính tài khoản (2 thứ phải khớp cùng 1 user) rồi đặt
+    # mật khẩu mới. Production thật nên thay bằng reset-qua-email.
+    username: str
+    email: EmailStr
+    new_password: str = Field(min_length=8, max_length=100)

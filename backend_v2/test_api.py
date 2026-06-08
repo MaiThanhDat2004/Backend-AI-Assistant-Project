@@ -178,7 +178,7 @@ def main():
         model = data["model_used"]
         print_success(f"Model: {model}")
         print_success(f"Thời gian: {elapsed:.2f} giây")
-        print(f"\n  AI trả lời:")
+        print("\n  AI trả lời:")
         print(f"  {'─' * 56}")
         for line in ai_content.split('\n'):
             print(f"  {line}")
